@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Рассчитайте стоимость защиты сайта и звонков пансионата и оцените выручку под риском перехвата.">
+<meta name="description" content="Рассчитайте стоимость защиты сайта и звонков. Оцените, какая выручка под риском перехвата лидов.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
-<title>Калькулятор защиты пансионата · NumShield</title>
+<title>Калькулятор стоимости защиты · NumShield</title>
 <link rel="icon" href="shield.png">
-<link rel="stylesheet" href="style.css">
-<script defer src="calculation.js"></script>
-<script defer src="ui.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="calculation.js?v=2"></script>
+<script defer src="ui.js?v=2"></script>
 </head>
 <body>
 <header><div class="wrap bar">
   <div class="brand"><img src="shield.png" width="32" height="32" alt="">NumShield</div>
-  <button type="button" id="reset">Вернуть пример</button>
+
 </div></header>
 <noscript>Чтобы рассчитать стоимость, включите JavaScript в браузере.</noscript>
 <main class="wrap">
-  <h1>Калькулятор защиты пансионата</h1>
+  <h1>Калькулятор стоимости защиты</h1>
   <div class="mobileTotal"><span>В месяц</span><strong id="miniSum">—</strong><a href="#summary">Детали</a></div>
   <div class="layout">
     <div class="inputs">
@@ -36,44 +36,40 @@
           <h3>Данные за месяц</h3>
           <div class="fields">
             <label data-field="visitors">Уникальные посетители сайта</label>
-            <label data-field="traffic">Посетители для расчёта входящих</label>
-            <label data-field="calls">Исходящие звонки</label>
-            <label data-field="attempts">Попытки дозвона</label>
+            <label data-field="calls">Среднее число исходящих звонков</label>
           </div>
         </div>
-        <p id="trafficNote" class="hint">Для входящих укажите всех уникальных посетителей сайтов с подменой номера. В расчёт автоматически войдут 90%.</p>
         <div id="connection">
           <div class="row heading"><h3>Связь</h3><span class="included">Входит в расчёт</span></div>
-          <div class="fields">
-            <label data-field="talks">Состоявшиеся разговоры</label>
+          <div class="fields triple">
+            <label data-field="attempts">Попытки дозвона</label>
+            <label data-field="talks">Разговоры</label>
             <label data-field="duration">Средняя длительность</label>
           </div>
-          <p class="hint">1,40 ₽ за минуту разговора<span id="attemptRate"> и 0,60 ₽ за попытку исходящего звонка</span>. Расходы на вашу телефонию оплачиваются отдельно.</p>
+          <p class="hint">При исходящих звонках на подменные номера NumShield дополнительно оплачиваются разговоры и попытки дозвона.</p>
+          <p class="rates"><b>1,40 ₽</b> за минуту разговора с посекундной тарификацией<br><b>60 коп.</b> за каждую попытку исходящего звонка</p>
         </div>
         <div id="dedicated">
           <label class="row toggle"><span>Выделенный пул номеров</span><input id="pool" type="checkbox" role="switch" checked></label>
-          <p class="explain">Если хотите, чтобы при исходящем звонке на экране у семьи отображалась этикетка с названием вашей компании, включите выделенный пул.</p>
+          <p class="explain">Включите выделенный пул, если хотите, чтобы при исходящем звонке клиент видел этикетку с названием вашей компании.</p>
           <div id="poolDetails">
-            <div class="fields"><label data-field="newLeads">Новые заявки за месяц</label><div class="unitprice">5 ₽ за номер в месяц<br>Один номер на новую заявку</div></div>
-            <p class="hint">При верификации МТТ зачислит платёж 1 000 ₽ на ваш баланс связи.</p>
+            <div class="fields"><label data-field="newLeads">Новые лиды в месяц</label><div class="unitprice">На каждый новый лид выделяем один номер за 5 ₽ в месяц.</div></div>
           </div>
         </div>
       </section>
       <section class="panel loss" id="loss" aria-labelledby="riskHeading">
         <h2 id="riskHeading">Потери от перехвата</h2>
-        <p class="explain">Укажите число обращений за месяц по всем каналам. Если одна семья обращалась несколько раз, учтите её один раз.</p>
-        <div class="fields">
-          <label data-field="contacts">Обращения за месяц</label>
-          <label data-field="price">Цена месяца проживания</label>
-          <label data-field="risk">Доля обращений под риском</label>
-          <label data-field="conversion">Доля обращений с оплатой</label>
+        <div class="fields triple">
+          <label data-field="contacts">Среднее количество новых лидов в месяц</label>
+          <label data-field="price">Средний чек</label>
+          <label data-field="conversion">Конверсия в оплату</label>
         </div>
         <div class="riskBox" aria-live="polite">
-          <div class="row"><span>Обращения под риском</span><b id="atRisk">—</b></div>
-          <div class="row"><span>Возможные заселения</span><b id="bookings">—</b></div>
+          <div class="row"><span>Лиды под риском перехвата</span><b id="atRisk">—</b></div>
+          <div class="row"><span>Возможные оплаты</span><b id="bookings">—</b></div>
           <div class="row riskLine"><b>Выручка под риском</b><strong id="riskSum">—</strong></div>
         </div>
-        <p class="hint">Оценка учитывает первый месяц проживания. Фактические потери зависят от того, сколько заселений сорвалось и удалось ли занять свободные места.</p>
+        <p class="hint">Для оценки берём 20% новых лидов. Фактические потери зависят от того, сколько клиентов ушло к конкурентам.</p>
       </section>
     </div>
     <aside id="summary" aria-label="Результат расчёта">

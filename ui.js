@@ -5,37 +5,41 @@ const set=(id,txt)=>{byId(id).textContent=txt};
 const format=(n,d=2)=>n.toLocaleString('ru-RU',{maximumFractionDigits:d});
 const rub=n=>n===null?'По запросу':format(n)+' ₽';
 const defs={
-  visitors:[10000,'',0,1e9],traffic:[10000,'',0,1e9],
+  visitors:[10000,'',0,1e9],
   calls:[1000,'',0,1e9],attempts:[1000,'',0,1e9],
-  talks:[500,'',0,1e9],duration:[2,'мин',2,1440],newLeads:[400,'',0,1e9],
-  contacts:[1000,'',0,1e7],price:[60000,'₽',2,1e8],risk:[20,'%',2,100],conversion:[11,'%',2,100]
+  talks:[500,'',0,1e9],duration:[120,'мин:сек',0,86400],newLeads:[400,'',0,1e9],
+  contacts:[1000,'',0,1e7],price:[60000,'₽',2,1e8],conversion:[11,'%',2,100]
 };
-const riskKeys=['contacts','price','risk','conversion'];
-const linked={visitors:'traffic',calls:'attempts'};
-const linkedTargets=new Set(Object.values(linked));
-const custom=new Set();
+const riskKeys=['contacts','price','conversion'];
+let customAttempts=false;
+const timeLabel=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+function readDuration(raw){
+  const pair=raw.match(/^(\d+):([0-5]\d)$/);
+  if(pair)return Number(pair[1])*60+Number(pair[2]);
+  if(/^\d+(?:\.\d{1,2})?$/.test(raw))return Math.round(Number(raw)*60);
+  return NaN;
+}
 for(const [id,[val,unit,prec]] of Object.entries(defs)){
   const el=document.querySelector('[data-field='+id+']');
   const box=document.createElement('span');box.className='control';
   const input=document.createElement('input');
-  input.id=id;input.type='text';input.inputMode=prec?'decimal':'numeric';
-  input.autocomplete='off';input.value=format(val);input.setAttribute('aria-describedby',id+'Error');
+  input.id=id;input.type='text';input.inputMode=id==='duration'?'text':prec?'decimal':'numeric';
+  input.autocomplete='off';input.value=id==='duration'?timeLabel(val):format(val);input.setAttribute('aria-describedby',id+'Error');
   box.append(input);
   if(unit){const suffix=document.createElement('span');suffix.textContent=unit;box.append(suffix)}
   const err=document.createElement('span');err.id=id+'Error';err.className='error';err.hidden=true;
   el.append(box,err);
   input.addEventListener('focus',()=>input.select());
   input.addEventListener('input',()=>{
-    if(linkedTargets.has(id))custom.add(id);
-    if(linked[id]&&!custom.has(linked[id]))byId(linked[id]).value=input.value;
+    if(id==='attempts')customAttempts=true;
+    if(id==='calls'&&!customAttempts)byId('attempts').value=input.value;
     render();
   });
   input.addEventListener('blur',()=>{
     const n=read(id);
     if(n!==null){
-      input.value=format(n);
-      const target=linked[id];
-      if(target&&!custom.has(target))byId(target).value=input.value;
+      input.value=id==='duration'?timeLabel(n):format(n);
+      if(id==='calls'&&!customAttempts)byId('attempts').value=input.value;
     }
   });
 }
@@ -43,9 +47,13 @@ function read(id){
   const [,unit,prec,limit]=defs[id], el=byId(id);
   const raw=el.value.trim().replace(/[\s\u00a0\u202f]/g,'').replace(',','.');
   const valid=prec?/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(raw):/^\d+$/.test(raw);
-  const n=Number(raw);
+  const n=id==='duration'?readDuration(raw):Number(raw);
   let msg='';
   if(!raw)msg='Введите значение';
+  else if(id==='duration'){
+    if(!Number.isFinite(n))msg='Укажите минуты и секунды, например 1:30';
+    else if(n>limit)msg='Максимум 1 440 минут';
+  }
   else if(!valid)msg=prec?'Введите число с точностью до сотых':'Введите целое число от нуля';
   else if(n>limit)msg='Максимум '+format(limit)+' '+unit;
   el.setAttribute('aria-invalid',String(!!msg));
@@ -57,9 +65,8 @@ for(const id of switches)byId(id).addEventListener('change',render);
 function render(){
   const v=Object.fromEntries(switches.map(id=>[id,byId(id).checked]));
   const {site,incoming,outgoing,pool}=v, phone=incoming||outgoing, any=site||phone;
-  const enabled={visitors:site,traffic:incoming,calls:outgoing,attempts:outgoing,talks:phone,duration:phone,newLeads:outgoing&&pool};
-  show('pick',!any);show('volumes',any);show('connection',phone);show('attemptRate',outgoing);
-  show('trafficNote',incoming);
+  const enabled={visitors:site||incoming,calls:outgoing,attempts:outgoing,talks:outgoing,duration:outgoing,newLeads:outgoing&&pool};
+  show('pick',!any);show('volumes',any);show('connection',outgoing);
   show('dedicated',outgoing);show('poolDetails',outgoing&&pool);
   let invalid=false;
   for(const [id,active] of Object.entries(enabled)){
@@ -76,7 +83,7 @@ function render(){
     cost.monthly===null?'Свыше 1 500 000 посетителей в месяц стоимость защиты сайта рассчитывается индивидуально.':'';
   show('costError',!!msg);set('costError',msg);
   if(cost){
-    show('webRow',site);show('linesRow',phone);show('commRow',phone);show('poolRow',outgoing&&pool);
+    show('webRow',site);show('linesRow',phone);show('commRow',outgoing);show('poolRow',outgoing&&pool);
     set('callTitle',incoming&&outgoing?'Защита звонков':incoming?'Входящие звонки':'Исходящие звонки');
     for(const [id,key] of Object.entries({webSum:'web',lineSum:'lines',commSum:'telecom',poolSum:'numbers',setupSum:'setup',firstSum:'first'}))set(id,rub(cost[key]));
   }
@@ -96,10 +103,4 @@ function render(){
   }
   set('share',line);
 }
-byId('reset').addEventListener('click',()=>{
-  custom.clear();
-  for(const id of switches)byId(id).checked=true;
-  for(const [id,[n]] of Object.entries(defs))byId(id).value=format(n);
-  render();
-});
 render();

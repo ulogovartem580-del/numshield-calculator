@@ -20,10 +20,11 @@ const pricing = (() => {
     if (!site && !calls) return null;
     const web = site ? sitePrice(v.visitors) : 0;
     // Порог определяется по суммарному объёму, минимум применяется только один раз.
-    const events = ((incoming ? v.traffic*9 : 0) + (outgoing ? v.calls*5 : 0))/10;
+    const events = ((incoming ? v.visitors*9 : 0) + (outgoing ? v.calls*5 : 0))/10;
     const rate = rates.find(([min]) => events >= min)[1];
     const lines = calls ? Math.max(16500,money(events*rate)) : 0;
-    const voice = calls ? money(v.talks*v.duration*1.40) : 0;
+    // Длительность в секундах. Сумму округляем до копейки за весь объём разговоров.
+    const voice = outgoing ? Number((BigInt(v.talks)*BigInt(v.duration)*140n+30n)/60n)/100 : 0;
     const marking = outgoing ? money(v.attempts*.60) : 0;
     const telecom = money(voice+marking);
     const numbers = outgoing && v.pool ? v.newLeads*5 : 0;
@@ -32,10 +33,10 @@ const pricing = (() => {
     return {web,lines,telecom,voice,marking,numbers,monthly,setup,first:monthly===null?null:money(monthly+setup)};
   }
   function loss(v) {
-    // База вводится отдельно от посещаемости, звонков и новых заявок для пула.
+    // Для оценки риска клиент вводит число новых лидов отдельно от объёма пула.
     // Считаем доли в базисных пунктах. Один раз округляем итог до копеек.
     const hundredths = n => BigInt(Math.round(n*100));
-    const atRisk = BigInt(v.contacts)*hundredths(v.risk);
+    const atRisk = BigInt(v.contacts)*2000n; // 20% в базисных пунктах.
     const potential = atRisk*hundredths(v.conversion);
     const kopecks = (potential*hundredths(v.price)+50000000n)/100000000n;
     return {contacts:Number(atRisk)/10000,bookings:Number(potential)/1e8,
