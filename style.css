@@ -60,6 +60,11 @@ aside{position:sticky;top:18px}
 .bill .separate,.riskLine{border-top:1px solid #ffffff3d;margin-top:14px;padding-top:17px}
 .bill .first{font-weight:bold;font-size:1.13rem;padding-bottom:0}
 .bill .first span{color:white}
+.bill .offer{border-top:1px solid #ffffff3d;margin-top:14px;padding-top:12px}
+.bill .offer p{color:#dbe5fb;font-size:.92rem;line-height:1.38;margin-top:5px}
+.bill .benefit{color:var(--mint);font-size:1.1rem;line-height:1.25}
+.bill .offer .row{padding:3px 0}
+.bill .offer .row b:first-child{text-align:left}
 .applyMobile{display:none}
 .apply{display:block;margin-top:20px;padding:13px 10px;text-align:center;border-radius:11px;background:var(--mint);color:var(--ink);text-decoration:none}
 .apply:hover{background:#b4ffdf;text-decoration:none}
@@ -75,7 +80,7 @@ aside{position:sticky;top:18px}
 .riskLine b{text-align:left}
 .mobileTotal{display:none}
 #loss,#summary{scroll-margin-top:16px}
-@media(min-width:881px) and (max-height:750px){aside{top:8px;gap:13px}.bill,.compare{padding:18px 22px}.big{font-size:2.5rem;margin-bottom:12px}.bill .row{padding:4px 0}.bill .separate{padding-top:12px}.privacy{margin-top:0}}
+@media(min-width:881px) and (max-height:900px){aside{top:8px;gap:13px}.bill,.compare{padding:18px 22px}.big{font-size:2.5rem;margin-bottom:12px}.bill .row{padding:4px 0}.bill .separate,.bill .offer{padding-top:10px;margin-top:10px}.privacy{margin-top:0}}
 @media(max-width:1060px){.wrap{padding:0 20px}.layout{gap:16px}.panel,.bill{padding:21px}.choices label{font-size:.9rem}}
 @media(max-width:880px){
  .applyMobile{display:inline-flex;align-items:center;min-height:44px;font-size:.9rem;text-decoration:none}

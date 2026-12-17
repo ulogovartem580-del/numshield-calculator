@@ -28,9 +28,17 @@ const pricing = (() => {
     const marking = outgoing ? money(v.attempts*.60) : 0;
     const telecom = money(voice+marking);
     const numbers = outgoing && v.pool ? v.newLeads*5 : 0;
-    const monthly = web===null ? null : money(web+lines+telecom+numbers);
+    // Условия «Долгожителя» зависят от месячного счёта до скидки, без интеграции.
+    // Бонус зачисляется на баланс связи отдельно и не уменьшает сумму счёта.
     const setup = 10000;
-    return {web,lines,telecom,voice,marking,numbers,monthly,setup,first:monthly===null?null:money(monthly+setup)};
+    const items = {web,lines,telecom,voice,marking,numbers,setup};
+    if(web===null)return {...items,subtotal:null,discount:0,credit:0,monthly:null,first:null};
+    const baseKopecks = BigInt(Math.round((web+lines+telecom+numbers)*100));
+    const aboveLimit = baseKopecks > 10000000n;
+    const discountKopecks = aboveLimit ? (baseKopecks*15n+50n)/100n : 0n;
+    const monthly = Number(baseKopecks-discountKopecks)/100;
+    return {...items,subtotal:Number(baseKopecks)/100,discount:Number(discountKopecks)/100,
+      credit:aboveLimit ? 0 : 10000,monthly,first:money(monthly+setup)};
   }
   function loss(v) {
     // Для оценки риска клиент вводит число новых лидов отдельно от объёма пула.

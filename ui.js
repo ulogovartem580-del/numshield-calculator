@@ -77,6 +77,13 @@ function render(){
   }
   const cost=invalid?null:pricing.cost(v);
   show('itemized',!!cost);
+  const discounted=cost?.discount>0,credited=cost?.credit>0;
+  show('discountOffer',discounted);
+  show('creditOffer',credited);
+  set('monthlyTitle',discounted?'Стоимость в месяц со скидкой':'Стоимость в месяц');
+  set('beforeDiscount',discounted?rub(cost.subtotal):'');
+  set('discountSum',discounted?'−'+rub(cost.discount):'');
+  set('creditSum',credited?'+'+rub(cost.credit)+' на баланс':'');
   const sum=cost?rub(cost.monthly):'—';
   set('monthly',sum);set('miniSum',sum);
   const msg=!any?'Выберите контур защиты.':invalid?'Проверьте выделенные поля.':

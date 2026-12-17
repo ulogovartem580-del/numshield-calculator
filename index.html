@@ -9,9 +9,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>Калькулятор стоимости защиты · NumShield</title>
 <link rel="icon" href="shield.png">
-<link rel="stylesheet" href="style.css?v=3">
-<script defer src="calculation.js?v=2"></script>
-<script defer src="ui.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="calculation.js?v=3"></script>
+<script defer src="ui.js?v=4"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -74,15 +74,24 @@
     </div>
     <aside id="summary" aria-label="Результат расчёта">
       <section class="bill" aria-live="polite" aria-atomic="true">
-        <h2>Стоимость в месяц</h2>
+        <h2 id="monthlyTitle">Стоимость в месяц</h2>
         <strong class="big" id="monthly">—</strong>
         <div id="itemized">
           <div class="row" id="webRow"><span>Защита сайта</span><b id="webSum"></b></div>
           <div class="row" id="linesRow"><span id="callTitle">Защита звонков</span><b id="lineSum"></b></div>
           <div class="row" id="commRow"><span>Связь</span><b id="commSum"></b></div>
           <div class="row" id="poolRow"><span>Выделенный пул</span><b id="poolSum"></b></div>
+          <div class="offer" id="discountOffer" hidden>
+            <div class="row"><span>До скидки</span><b id="beforeDiscount"></b></div>
+            <div class="row benefit"><b>Скидка 15%</b><b id="discountSum"></b></div>
+            <p>По промокоду «Долгожитель» при счёте свыше 100 000 ₽ в месяц.</p>
+          </div>
           <div class="row separate"><span>Интеграция, один раз</span><b id="setupSum"></b></div>
           <div class="row first"><span>Первый месяц</span><b id="firstSum"></b></div>
+          <div class="offer" id="creditOffer" hidden>
+            <strong class="benefit" id="creditSum"></strong>
+            <p>По промокоду «Долгожитель» при счёте до 100 000 ₽ в месяц. Бонус можно потратить на услуги связи и выделение номеров для входящих и исходящих звонков.</p>
+          </div>
         </div>
         <p id="costError" hidden></p>
         <a class="apply" href="https://numshield.ru?refLinkId=332442#rec2442430201" target="_blank" rel="noopener noreferrer">Оставить заявку</a>
