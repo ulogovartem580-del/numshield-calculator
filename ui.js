@@ -7,7 +7,7 @@ const rub=n=>n===null?'По запросу':format(n)+' ₽';
 const defs={
   visitors:[10000,'',0,1e9],
   calls:[1000,'',0,1e9],attempts:[1000,'',0,1e9],
-  talks:[500,'',0,1e9],duration:[120,'мин:сек',0,86400],newLeads:[400,'',0,1e9],
+  talks:[500,'',0,1e9],duration:[120,'мин:сек',0,86400],newLeads:[1000,'',0,1e9],
   contacts:[1000,'',0,1e7],price:[60000,'₽',2,1e8],conversion:[11,'%',2,100]
 };
 const riskKeys=['contacts','price','conversion'];
